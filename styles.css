@@ -54,7 +54,7 @@ h1 { margin: 0; letter-spacing: 0.1em; }
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: left 150ms linear, top 150ms linear, opacity 150ms ease;
+  transition: left 480ms linear, top 480ms linear, opacity 150ms ease;
 }
 
 .cell {

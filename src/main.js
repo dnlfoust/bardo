@@ -8,8 +8,8 @@
   const statusEl = document.getElementById('status');
   const endTurnBtn = document.getElementById('end-turn');
 
-  const STEP_MS = 150; // time per tile while a unit walks
-  const CAST_MS = 130; // time per cast frame
+  const STEP_MS = 480; // time per tile while a unit walks; the walk cycle plays inside this
+  const CAST_MS = 220; // time per cast frame
 
   // Unit types drawn from a sprite sheet. Others still show a lettered token.
   const SPRITE_TYPES = new Set(['mage']);
@@ -70,8 +70,9 @@
     sprite.style.backgroundPosition = `${x}px ${y}px`;
   }
 
+  // Units start facing the enemy: team 1 (top) faces down, team 2 (bottom) faces up.
   function facingOf(unit) {
-    return facing.get(unit.id) || 'down';
+    return facing.get(unit.id) || (unit.team === 1 ? 'down' : 'up');
   }
 
   // Walks a unit along its path one tile at a time. A portal trip ends with
@@ -81,14 +82,17 @@
     if (!el) return;
     let prev = shownPos.get(unit.id);
 
-    for (let i = 0; i < path.length; i++) {
-      const cell = path[i];
+    for (const cell of path) {
       const key = `${Math.sign(cell.row - prev.row)},${Math.sign(cell.col - prev.col)}`;
       if (DIR_OF[key]) facing.set(unit.id, DIR_OF[key]);
-      setFrame(unit, ROW.walk[i % ROW.walk.length], facingOf(unit));
+      // The token slides to the next tile over STEP_MS while the walk cycle plays through.
       placeToken(el, cell.row, cell.col, false);
+      const frameMs = STEP_MS / ROW.walk.length;
+      for (const row of ROW.walk) {
+        setFrame(unit, row, facingOf(unit));
+        await sleep(frameMs);
+      }
       prev = cell;
-      await sleep(STEP_MS);
     }
     setFrame(unit, ROW.idle, facingOf(unit));
 
