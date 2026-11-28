@@ -9,18 +9,31 @@
   const endTurnBtn = document.getElementById('end-turn');
 
   const STEP_MS = 150; // time per tile while a unit walks
+  const CAST_MS = 130; // time per cast frame
+
+  // Unit types drawn from a sprite sheet. Others still show a lettered token.
+  const SPRITE_TYPES = new Set(['mage']);
+
+  // Sprite sheet layout. Rows: 0 idle, 1-4 walk, 5-8 cast.
+  // Columns: 0 up, 1 down, 2 left, 3 right.
+  const SHEET = { src: 'assets/mage_sheet.png', frame: 32, scale: 2 };
+  const ROW = { idle: 0, walk: [1, 2, 3, 4], cast: [5, 6, 7, 8] };
+  const COL = { up: 0, down: 1, left: 2, right: 3 };
+  const DIR_OF = { '-1,0': 'up', '1,0': 'down', '0,-1': 'left', '0,1': 'right' };
+
+  const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  const label = (unit) => G.UNIT_STATS[unit.type].label;
 
   let state = G.createGame(BOARD_LAYOUT);
   let selected = null;
   let validMoves = [];
   let validAttacks = [];
   let lastMessage = '';
-  let busy = false;          // true while a move animation is playing
-  let cellEls = [];         // DOM cells, indexed by row * cols + col
+  let busy = false;          // true while an animation is playing
+  let cellEls = [];          // DOM cells, indexed by row * cols + col
   const tokenEls = new Map(); // unit id -> token element
-
-  const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-  const label = (unit) => G.UNIT_STATS[unit.type].label;
+  const shownPos = new Map(); // unit id -> {row, col} as currently drawn
+  const facing = new Map();   // unit id -> 'up' | 'down' | 'left' | 'right'
 
   function select(unit) {
     selected = unit;
@@ -45,6 +58,20 @@
       void el.offsetWidth; // apply the position before restoring the transition
       el.style.transition = '';
     }
+    shownPos.set(Number(el.dataset.id), { row, col });
+  }
+
+  // Shows one frame of a unit's sprite sheet. No-op for lettered tokens.
+  function setFrame(unit, row, dir) {
+    const sprite = tokenEls.get(unit.id)?.querySelector('.sprite');
+    if (!sprite) return;
+    const x = -COL[dir] * SHEET.frame;
+    const y = -row * SHEET.frame;
+    sprite.style.backgroundPosition = `${x}px ${y}px`;
+  }
+
+  function facingOf(unit) {
+    return facing.get(unit.id) || 'down';
   }
 
   // Walks a unit along its path one tile at a time. A portal trip ends with
@@ -52,10 +79,19 @@
   async function animateMove(unit, path, exit) {
     const el = tokenEls.get(unit.id);
     if (!el) return;
-    for (const step of path) {
-      placeToken(el, step.row, step.col, false);
+    let prev = shownPos.get(unit.id);
+
+    for (let i = 0; i < path.length; i++) {
+      const cell = path[i];
+      const key = `${Math.sign(cell.row - prev.row)},${Math.sign(cell.col - prev.col)}`;
+      if (DIR_OF[key]) facing.set(unit.id, DIR_OF[key]);
+      setFrame(unit, ROW.walk[i % ROW.walk.length], facingOf(unit));
+      placeToken(el, cell.row, cell.col, false);
+      prev = cell;
       await sleep(STEP_MS);
     }
+    setFrame(unit, ROW.idle, facingOf(unit));
+
     if (exit) {
       el.style.opacity = '0';
       await sleep(STEP_MS);
@@ -65,14 +101,36 @@
     }
   }
 
+  // Turns a unit toward its target along the stronger axis, then plays the cast animation.
+  async function playCast(attacker, target) {
+    if (!SPRITE_TYPES.has(attacker.type)) return;
+    const dr = target.row - attacker.row;
+    const dc = target.col - attacker.col;
+    let dir;
+    if (Math.abs(dr) >= Math.abs(dc)) dir = dr < 0 ? 'up' : 'down';
+    else dir = dc < 0 ? 'left' : 'right';
+    facing.set(attacker.id, dir);
+    for (const row of ROW.cast) {
+      setFrame(attacker, row, dir);
+      await sleep(CAST_MS);
+    }
+    setFrame(attacker, ROW.idle, dir);
+  }
+
   async function onCellClick(row, col) {
     if (busy || state.winner) return;
     const occupant = G.unitAt(state, row, col);
 
     if (selected && occupant && validAttacks.includes(occupant)) {
-      const res = G.attack(state, selected, occupant);
-      lastMessage = `${label(selected)} attacked${res.killed ? ' and defeated the target' : ''}.`;
-      select(selected);
+      const attacker = selected;
+      const res = G.attack(state, attacker, occupant);
+      lastMessage = `${label(attacker)} attacked${res.killed ? ' and defeated the target' : ''}.`;
+      busy = true;
+      clearSelection();
+      renderStatus();
+      await playCast(attacker, occupant);
+      busy = false;
+      select(attacker);
       render();
       return;
     }
@@ -137,6 +195,20 @@
     }
   }
 
+  function createToken(unit) {
+    const el = document.createElement('div');
+    el.className = 'token';
+    el.dataset.id = unit.id;
+    if (SPRITE_TYPES.has(unit.type)) {
+      el.innerHTML =
+        '<div class="sprite-wrap"><div class="sprite"></div><span class="hp"></span></div>';
+    } else {
+      el.innerHTML = '<div class="unit"><span class="letter"></span><span class="hp"></span></div>';
+    }
+    tokensEl.appendChild(el);
+    return el;
+  }
+
   // Creates, moves, and updates a token for every living unit.
   function syncTokens() {
     const alive = new Set(state.units.map((u) => u.id));
@@ -144,6 +216,8 @@
       if (!alive.has(id)) {
         el.remove();
         tokenEls.delete(id);
+        shownPos.delete(id);
+        facing.delete(id);
       }
     }
 
@@ -151,23 +225,32 @@
     for (const unit of state.units) {
       let el = tokenEls.get(unit.id);
       if (!el) {
-        el = document.createElement('div');
-        el.className = 'token';
-        el.innerHTML = '<div class="unit"><span class="letter"></span><span class="hp"></span></div>';
-        tokensEl.appendChild(el);
+        el = createToken(unit);
         tokenEls.set(unit.id, el);
         placeToken(el, unit.row, unit.col, true);
       } else {
         placeToken(el, unit.row, unit.col, false);
       }
 
-      const inner = el.firstElementChild;
-      inner.className = `unit team-${unit.team} type-${unit.type}`;
-      if (unit.team === state.currentTeam && ready.has(unit)) inner.classList.add('ready');
-      if (unit.pendingExitStep) inner.classList.add('must-step');
-      if (G.isSpent(unit)) inner.classList.add('spent');
-      inner.querySelector('.letter').textContent = label(unit)[0];
-      inner.querySelector('.hp').textContent = `${unit.hp}/${unit.maxHp}`;
+      const isReady = unit.team === state.currentTeam && ready.has(unit);
+      const flags = [
+        isReady ? 'ready' : '',
+        unit.pendingExitStep ? 'must-step' : '',
+        G.isSpent(unit) ? 'spent' : '',
+      ].filter(Boolean);
+      const hpText = `${unit.hp}/${unit.maxHp}`;
+
+      if (SPRITE_TYPES.has(unit.type)) {
+        const wrap = el.querySelector('.sprite-wrap');
+        wrap.className = ['sprite-wrap', `team-${unit.team}`, ...flags].join(' ');
+        el.querySelector('.hp').textContent = hpText;
+        setFrame(unit, ROW.idle, facingOf(unit));
+      } else {
+        const inner = el.querySelector('.unit');
+        inner.className = ['unit', `team-${unit.team}`, `type-${unit.type}`, ...flags].join(' ');
+        inner.querySelector('.letter').textContent = label(unit)[0];
+        inner.querySelector('.hp').textContent = hpText;
+      }
     }
   }
 
