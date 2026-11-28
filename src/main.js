@@ -15,10 +15,10 @@
   const SPRITE_TYPES = new Set(['mage']);
 
   // Sprite sheet layout. Rows: 0 idle, 1-4 walk, 5-8 cast.
-  // Columns: 0 up, 1 down, 2 left, 3 right.
+  // Columns: 0 down, 1 up, 2 left, 3 right (the order in the generated sheet).
   const SHEET = { src: 'assets/mage_sheet.png', frame: 32, scale: 2 };
   const ROW = { idle: 0, walk: [1, 2, 3, 4], cast: [5, 6, 7, 8] };
-  const COL = { up: 0, down: 1, left: 2, right: 3 };
+  const COL = { down: 0, up: 1, left: 2, right: 3 };
   const DIR_OF = { '-1,0': 'up', '1,0': 'down', '0,-1': 'left', '0,1': 'right' };
 
   const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));

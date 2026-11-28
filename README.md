@@ -37,7 +37,7 @@ tests/            rule tests for Node
 
 ## Art
 
-- `assets/mage_sheet.png` is the mage sprite sheet: 32×32 frames, 4 columns (up, down, left, right) and 9 rows (idle; walk 1–4; cast 1–4). It is drawn at 2× on 64px cells.
+- `assets/mage_sheet.png` is the mage sprite sheet: 32×32 frames, 4 columns (down, up, left, right) and 9 rows (idle; walk 1–4; cast 1–4). It is drawn at 2× on 64px cells.
 - The mage faces the direction it last moved or attacked. It cycles through walk frames while moving and plays the cast animation when it attacks.
 - Captain and Ranger still use lettered tokens until their art is ready. Add a sheet and a `SPRITE_TYPES` entry in `src/main.js` to switch them over.
 
