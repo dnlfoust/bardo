@@ -145,7 +145,6 @@ h1 { margin: 0; letter-spacing: 0.1em; }
   height: 32px;
   transform: scale(2);
   transform-origin: 0 0;
-  background-image: url('assets/mage_sheet.png');
   background-repeat: no-repeat;
   image-rendering: pixelated;
   z-index: 1;

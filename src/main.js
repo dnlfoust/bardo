@@ -11,12 +11,17 @@
   const STEP_MS = 480; // time per tile while a unit walks; the walk cycle plays inside this
   const CAST_MS = 220; // time per cast frame
 
-  // Unit types drawn from a sprite sheet. Others still show a lettered token.
-  const SPRITE_TYPES = new Set(['mage']);
+  // Sprite sheet per unit type. Types not listed here show a lettered token.
+  // To add a unit, drop its sheet into assets/ and add a line here.
+  const SHEETS = {
+    mage: 'assets/mage_sheet.png',
+    captain: 'assets/captain_sheet.png',
+  };
+  const SPRITE_TYPES = new Set(Object.keys(SHEETS));
 
-  // Sprite sheet layout. Rows: 0 idle, 1-4 walk, 5-8 cast.
-  // Columns: 0 down, 1 up, 2 left, 3 right (the order in the generated sheet).
-  const SHEET = { src: 'assets/mage_sheet.png', frame: 32, scale: 2 };
+  // Sprite sheet layout. Rows: 0 idle, 1-4 walk, 5-8 cast (captain: attack).
+  // Columns: 0 down, 1 up, 2 left, 3 right (the order in the generated sheets).
+  const SHEET = { frame: 32, scale: 2 };
   const ROW = { idle: 0, walk: [1, 2, 3, 4], cast: [5, 6, 7, 8] };
   const COL = { down: 0, up: 1, left: 2, right: 3 };
   const DIR_OF = { '-1,0': 'up', '1,0': 'down', '0,-1': 'left', '0,1': 'right' };
@@ -206,6 +211,7 @@
     if (SPRITE_TYPES.has(unit.type)) {
       el.innerHTML =
         '<div class="sprite-wrap"><div class="sprite"></div><span class="hp"></span></div>';
+      el.querySelector('.sprite').style.backgroundImage = `url('${SHEETS[unit.type]}')`;
     } else {
       el.innerHTML = '<div class="unit"><span class="letter"></span><span class="hp"></span></div>';
     }
