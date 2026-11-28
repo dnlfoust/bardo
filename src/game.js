@@ -64,9 +64,9 @@
         units.push({
           id: nextId++, team, type, row, col,
           hp, maxHp: hp,
-          movesLeft: move,      // movement points remaining this turn
-          teleported: false,    // has used a portal this turn
-          bonusStep: false,     // one free step, granted after a portal leaves 0 movement
+          movesLeft: move,          // movement points remaining this turn
+          teleported: false,        // has used a portal this turn
+          pendingExitStep: false,   // just left a portal exit and must step off it
           hasAttacked: false,
         });
       }
@@ -77,7 +77,6 @@
       currentTeam: 1,
       templeOpen: { 1: false, 2: false },
       winner: null,
-      log: [],
     };
   }
 
@@ -102,27 +101,38 @@
     return true;
   }
 
-  // Movement left this turn. A unit with no points left may still take one
-  // free step, but only right after a portal trip that used its last point.
-  function movementBudget(unit) {
-    if (unit.movesLeft > 0) return unit.movesLeft;
-    return unit.bonusStep ? 1 : 0;
+  // Legal destinations for the unit's forced step off a portal exit.
+  // Costs one movement point if the unit has any left, otherwise it is free.
+  function exitStepMoves(state, unit) {
+    const cost = unit.movesLeft > 0 ? 1 : 0;
+    const options = [];
+    for (const [dr, dc] of DIRECTIONS) {
+      const row = unit.row + dr;
+      const col = unit.col + dc;
+      const tile = tileAt(state, row, col);
+      if (!canEnter(state, unit, tile) || tile.kind === 'portal') continue;
+      if (unitAt(state, row, col)) continue;
+      options.push({ row, col, cost, path: [{ row, col }] });
+    }
+    return options;
   }
 
-  // Legal destinations as {row, col, cost, exit?}.
+  // Legal destinations as {row, col, cost, path, exit?}.
+  // `path` lists every tile the unit crosses, ending on the destination, so the UI can animate it.
   // Stepping onto a portal entrance is a destination. Choosing it sends the
   // unit to `exit`, the paired portal. A unit can teleport only once per turn.
   // Movement is orthogonal. Units cannot pass through other units or portals.
   function findMoves(state, unit) {
-    const budget = movementBudget(unit);
-    if (budget === 0) return [];
+    // After a portal trip the unit must step off the exit before doing anything else.
+    if (unit.pendingExitStep) return exitStepMoves(state, unit);
+    if (unit.movesLeft <= 0) return [];
 
     const key = (r, c) => `${r},${c}`;
     const visited = new Set([key(unit.row, unit.col)]);
-    let frontier = [{ row: unit.row, col: unit.col }];
+    let frontier = [{ row: unit.row, col: unit.col, path: [] }];
     const results = [];
 
-    for (let step = 1; step <= budget; step++) {
+    for (let step = 1; step <= unit.movesLeft; step++) {
       const next = [];
       for (const from of frontier) {
         for (const [dr, dc] of DIRECTIONS) {
@@ -133,18 +143,19 @@
           if (!canEnter(state, unit, tile)) continue;
           if (unitAt(state, row, col)) continue;
           visited.add(key(row, col));
+          const path = [...from.path, { row, col }];
 
           if (tile.kind === 'portal') {
             if (!unit.teleported) {
               const exit = tile.link;
               const exitOpen = canEnter(state, unit, tileAt(state, exit.row, exit.col))
                 && !unitAt(state, exit.row, exit.col);
-              if (exitOpen) results.push({ row, col, cost: step, exit: { ...exit } });
+              if (exitOpen) results.push({ row, col, cost: step, path, exit: { ...exit } });
             }
             continue; // portals are never passed through
           }
-          results.push({ row, col, cost: step });
-          next.push({ row, col });
+          results.push({ row, col, cost: step, path });
+          next.push({ row, col, path });
         }
       }
       frontier = next;
@@ -154,32 +165,25 @@
 
   const reachableMoves = findMoves;
 
-  function spend(unit, cost) {
-    if (unit.movesLeft > 0) {
-      unit.movesLeft -= cost;
-    } else {
-      unit.bonusStep = false;
-    }
-  }
-
   function moveUnit(state, unit, row, col) {
     const option = findMoves(state, unit).find((m) => m.row === row && m.col === col);
     if (!option) return { ok: false, reason: 'That tile is out of reach or blocked.' };
 
-    spend(unit, option.cost);
+    unit.movesLeft = Math.max(0, unit.movesLeft - option.cost);
+    unit.pendingExitStep = false;
 
     if (option.exit) {
       unit.row = option.exit.row;
       unit.col = option.exit.col;
       unit.teleported = true;
-      // Out of movement right at the portal: grant one free step onward.
-      if (unit.movesLeft === 0) unit.bonusStep = true;
-      return { ok: true, teleported: true, entrance: { row, col } };
+      // The unit must step off the exit this turn, even with no movement left.
+      unit.pendingExitStep = exitStepMoves(state, unit).length > 0;
+      return { ok: true, teleported: true, path: option.path, exit: option.exit };
     }
 
     unit.row = row;
     unit.col = col;
-    return { ok: true, teleported: false };
+    return { ok: true, teleported: false, path: option.path };
   }
 
   // Line of sight: any tree strictly between the two units blocks the attack.
@@ -224,27 +228,40 @@
 
   // A unit is finished for the turn when it has attacked and has no movement left.
   function isSpent(unit) {
-    return unit.hasAttacked && movementBudget(unit) === 0;
+    return unit.hasAttacked && unit.movesLeft === 0 && !unit.pendingExitStep;
+  }
+
+  // Units of a team that can still do something this turn.
+  function unitsReadyToAct(state, team) {
+    return state.units.filter((u) =>
+      u.team === team && (u.movesLeft > 0 || u.pendingExitStep));
   }
 
   function resetUnit(unit) {
     unit.movesLeft = UNIT_STATS[unit.type].move;
     unit.teleported = false;
-    unit.bonusStep = false;
+    unit.pendingExitStep = false;
     unit.hasAttacked = false;
   }
 
+  // Returns {ok:false, reason} if a unit still has to step off a portal exit.
   function endTurn(state) {
+    const stuck = state.units.find((u) => u.team === state.currentTeam && u.pendingExitStep);
+    if (stuck) {
+      return { ok: false, reason: `${UNIT_STATS[stuck.type].label} must step off the portal exit first.` };
+    }
     state.currentTeam = state.currentTeam === 1 ? 2 : 1;
     for (const u of state.units) {
       if (u.team === state.currentTeam) resetUnit(u);
     }
+    return { ok: true };
   }
 
   const api = {
     UNIT_STATS, START_POSITIONS, parseLayout, createGame,
-    tileAt, unitAt, canEnter, movementBudget, findMoves, reachableMoves,
-    moveUnit, hasLineOfSight, attackTargets, attack, isSpent, endTurn,
+    tileAt, unitAt, canEnter, findMoves, reachableMoves,
+    moveUnit, hasLineOfSight, attackTargets, attack,
+    isSpent, unitsReadyToAct, endTurn,
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

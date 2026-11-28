@@ -27,7 +27,10 @@ tests/            rule tests for Node
 - Each unit has movement points equal to its move stat, and may attack once per turn. Click a unit you control, then a highlighted tile or enemy.
 - Movement is orthogonal and blocked by trees, other units and portals (portals are never passed through).
 - The temple and the tiles bordering it are closed to a team until that team has killed the enemy mage.
-- Stepping onto a portal entrance sends the unit to its paired portal, using one movement point for the entrance step. The unit can then spend remaining movement. If it has no movement left, it may take one free step to a bordering tile. A unit can teleport only once per turn.
+- Stepping onto a portal entrance sends the unit to its paired portal, using one movement point for the entrance step. A unit can teleport only once per turn.
+- After leaving a portal, the unit must step onto a bordering tile before doing anything else, so the exit stays clear. That step costs one movement point if the unit has any left, otherwise it's free. Ending the turn is blocked until the step is taken.
+- Units on the active team that can still move (or must step off a portal) are highlighted with a pulsing ring. Units that must step off a portal pulse gold.
+- Units walk tile by tile when they move. A portal trip shows the unit entering one portal and reappearing at the other.
 - Ranged attacks are blocked by any tree on the line between attacker and target.
 - Killing the enemy mage unlocks the temple for the killing team.
 - Placeholder win condition: eliminate all enemy units.

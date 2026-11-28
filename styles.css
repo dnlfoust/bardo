@@ -27,12 +27,34 @@ h1 { margin: 0; letter-spacing: 0.1em; }
 
 .status { min-height: 1.4em; text-align: center; max-width: 640px; }
 
+/* The board is a positioned box: the cell grid sits in normal flow and
+   the token layer is laid over it. */
 .board {
-  display: grid;
-  gap: 2px;
+  position: relative;
   padding: 6px;
   background: #0d0b08;
   border-radius: 6px;
+}
+
+.cells {
+  display: grid;
+  gap: 2px;
+}
+
+.tokens {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.token {
+  position: absolute;
+  width: var(--cell);
+  height: var(--cell);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: left 150ms linear, top 150ms linear, opacity 150ms ease;
 }
 
 .cell {
@@ -75,12 +97,28 @@ h1 { margin: 0; letter-spacing: 0.1em; }
   color: #fff;
   font-weight: 600;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+  --pulse: transparent;
 }
 .unit.team-1 { background: var(--team-1); }
 .unit.team-2 { background: var(--team-2); }
 .unit.spent { opacity: 0.45; }
 .unit .letter { font-size: 16px; line-height: 1; }
 .unit .hp { font-size: 9px; line-height: 1; }
+
+/* Units of the active team that can still act pulse with a white ring. */
+.unit.ready {
+  --pulse: #ffffff;
+  animation: ready-pulse 1.2s ease-in-out infinite;
+}
+/* A unit that must step off a portal exit pulses gold instead. */
+.unit.must-step {
+  --pulse: var(--select);
+}
+
+@keyframes ready-pulse {
+  0%, 100% { box-shadow: 0 0 0 2px var(--pulse), 0 1px 3px rgba(0, 0, 0, 0.5); }
+  50% { box-shadow: 0 0 0 7px transparent, 0 1px 3px rgba(0, 0, 0, 0.5); }
+}
 
 button {
   padding: 8px 18px;
@@ -92,3 +130,8 @@ button {
   cursor: pointer;
 }
 button:hover { background: #3a332b; }
+
+@media (prefers-reduced-motion: reduce) {
+  .token { transition: none; }
+  .unit.ready { animation: none; }
+}
