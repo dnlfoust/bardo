@@ -107,6 +107,23 @@ test('a unit out of movement after a portal still must step off the exit, for fr
   assert.deepStrictEqual(G.findMoves(state, mage), []);
 });
 
+test('a unit that just left a portal cannot attack until it steps off the exit', () => {
+  const state = G.createGame(BOARD_LAYOUT);
+  const ranger = findUnit(state, 1, 'ranger');
+  ranger.row = 2;
+  ranger.col = 5;
+  const enemy = findUnit(state, 2, 'ranger');
+  enemy.row = 6;
+  enemy.col = 3; // within range of the exit at [6,2]
+
+  G.moveUnit(state, ranger, 2, 6); // exit at [6,2], pending step
+  assert.deepStrictEqual(G.attackTargets(state, ranger), []);
+  assert.strictEqual(G.attack(state, ranger, enemy).ok, false);
+
+  G.moveUnit(state, ranger, 5, 2); // forced step off the exit
+  assert.ok(G.attackTargets(state, ranger).includes(enemy));
+});
+
 test('a unit cannot teleport twice in one turn', () => {
   const state = G.createGame(BOARD_LAYOUT);
   const ranger = findUnit(state, 1, 'ranger');

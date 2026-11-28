@@ -199,7 +199,8 @@
 
   // Enemies this unit can attack right now.
   function attackTargets(state, unit) {
-    if (unit.hasAttacked) return [];
+    // A unit that just left a portal must step off the exit before it can attack.
+    if (unit.hasAttacked || unit.pendingExitStep) return [];
     const range = statsOf(unit).range;
     return state.units.filter((other) =>
       other.team !== unit.team &&
