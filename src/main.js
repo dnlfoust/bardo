@@ -19,6 +19,12 @@
   };
   const SPRITE_TYPES = new Set(Object.keys(SHEETS));
 
+  // Projectiles fired by ranged units. The orb sheet is a single row of frames.
+  // Until the file exists, the projectile is skipped.
+  const PROJECTILES = {
+    mage: { src: 'assets/orb_sheet.png', frame: 16, frames: 4, scale: 2, msPerTile: 90 },
+  };
+
   // Sprite sheet layout. Rows: 0 idle, 1-4 walk, 5-8 cast (captain: attack).
   // Columns: 0 down, 1 up, 2 left, 3 right (the order in the generated sheets).
   const SHEET = { frame: 32, scale: 2 };
@@ -39,6 +45,12 @@
   const tokenEls = new Map(); // unit id -> token element
   const shownPos = new Map(); // unit id -> {row, col} as currently drawn
   const facing = new Map();   // unit id -> 'up' | 'down' | 'left' | 'right'
+  const projectileReady = {}; // unit type -> true once its sheet has loaded
+  for (const [type, p] of Object.entries(PROJECTILES)) {
+    const img = new Image();
+    img.onload = () => { projectileReady[type] = true; };
+    img.src = p.src;
+  }
 
   function select(unit) {
     selected = unit;
@@ -126,6 +138,51 @@
     setFrame(attacker, ROW.idle, dir);
   }
 
+  // Top-left position that centres the projectile on a cell.
+  function projectilePos(cell, p) {
+    const size = p.frame * p.scale;
+    return {
+      left: cell.offsetLeft + (cell.offsetWidth - size) / 2,
+      top: cell.offsetTop + (cell.offsetHeight - size) / 2,
+    };
+  }
+
+  // Sends the orb from the attacker to the target in a straight line.
+  async function fireProjectile(attacker, target) {
+    const p = PROJECTILES[attacker.type];
+    if (!p || !projectileReady[attacker.type]) return;
+
+    const from = cellEls[attacker.row * state.board.cols + attacker.col];
+    const to = cellEls[target.row * state.board.cols + target.col];
+    const tiles = Math.hypot(target.row - attacker.row, target.col - attacker.col);
+    const ms = Math.max(250, Math.round(tiles * p.msPerTile));
+
+    const orb = document.createElement('div');
+    orb.className = 'projectile';
+    orb.style.backgroundImage = `url('${p.src}')`;
+    orb.style.width = `${p.frame}px`;
+    orb.style.height = `${p.frame}px`;
+    const start = projectilePos(from, p);
+    orb.style.left = `${start.left}px`;
+    orb.style.top = `${start.top}px`;
+    tokensEl.appendChild(orb);
+    void orb.offsetWidth; // apply the start position before moving
+
+    const end = projectilePos(to, p);
+    orb.style.transition = `left ${ms}ms linear, top ${ms}ms linear`;
+    orb.style.left = `${end.left}px`;
+    orb.style.top = `${end.top}px`;
+
+    // Cycle the orb's frames while it flies.
+    const frameMs = 90;
+    const steps = Math.ceil(ms / frameMs);
+    for (let s = 0; s < steps; s++) {
+      orb.style.backgroundPosition = `${-(s % p.frames) * p.frame}px 0px`;
+      await sleep(frameMs);
+    }
+    orb.remove();
+  }
+
   async function onCellClick(row, col) {
     if (busy || state.winner) return;
     const occupant = G.unitAt(state, row, col);
@@ -138,6 +195,7 @@
       clearSelection();
       renderStatus();
       await playCast(attacker, occupant);
+      await fireProjectile(attacker, occupant);
       busy = false;
       select(attacker);
       render();

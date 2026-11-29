@@ -166,6 +166,16 @@ h1 { margin: 0; letter-spacing: 0.1em; }
 .sprite-wrap.ready { animation: ready-glow 1.2s ease-in-out infinite; }
 .sprite-wrap.must-step { animation: ready-glow-gold 1.2s ease-in-out infinite; }
 
+.projectile {
+  position: absolute;
+  transform: scale(2);
+  transform-origin: 0 0;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  pointer-events: none;
+  z-index: 3;
+}
+
 @keyframes ready-glow {
   0%, 100% { filter: drop-shadow(0 0 2px #fff); }
   50% { filter: drop-shadow(0 0 6px #fff); }
