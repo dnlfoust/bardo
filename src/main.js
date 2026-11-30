@@ -7,6 +7,8 @@
   const tokensEl = document.getElementById('tokens');
   const statusEl = document.getElementById('status');
   const endTurnBtn = document.getElementById('end-turn');
+  const statCardsEl = document.getElementById('stat-cards');
+  const tabEls = [...document.querySelectorAll('.tab')];
 
   const STEP_MS = 480; // time per tile while a unit walks; the walk cycle plays inside this
   const CAST_MS = 220; // time per cast frame
@@ -403,11 +405,51 @@
     endTurnBtn.classList.toggle('ready', done);
   }
 
+  // Stat cards for one team at a time, chosen by the tabs. Defeated units show as greyed cards.
+  const PORTRAITS = {
+    captain: 'assets/captain_portrait.png',
+    mage: 'assets/mage_portrait.png',
+    ranger: 'assets/ranger_portrait.png',
+  };
+  let statsTeam = 1;
+
+  const el = (tag, className, text) => {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text != null) node.textContent = text;
+    return node;
+  };
+
+  function renderStats() {
+    for (const tab of tabEls) tab.classList.toggle('active', Number(tab.dataset.team) === statsTeam);
+    statCardsEl.innerHTML = '';
+
+    for (const type of Object.keys(G.UNIT_STATS)) {
+      const { label, hp: maxHp } = G.UNIT_STATS[type];
+      const unit = state.units.find((u) => u.team === statsTeam && u.type === type);
+      const hp = unit ? unit.hp : 0;
+
+      const card = el('div', `stat-card team-${statsTeam}${unit ? '' : ' defeated'}`);
+      const bar = el('div', 'hp-bar');
+      const fill = el('div', 'hp-fill');
+      fill.style.width = `${Math.max(0, (hp / maxHp) * 100)}%`;
+      bar.append(fill, el('span', 'hp-text', unit ? `${hp}/${maxHp}` : 'Defeated'));
+
+      const portrait = el('img', 'portrait');
+      portrait.src = PORTRAITS[type];
+      portrait.alt = label;
+
+      card.append(el('div', 'card-name', label), bar, portrait);
+      statCardsEl.append(card);
+    }
+  }
+
   function render() {
     renderBoard();
     syncTokens();
     renderStatus();
     updateEndTurnButton();
+    renderStats();
   }
 
   endTurnBtn.addEventListener('click', () => {
@@ -422,6 +464,13 @@
     lastMessage = '';
     render();
   });
+
+  for (const tab of tabEls) {
+    tab.addEventListener('click', () => {
+      statsTeam = Number(tab.dataset.team);
+      renderStats();
+    });
+  }
 
   startPortalAnimation();
   render();

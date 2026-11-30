@@ -9,11 +9,23 @@
 <body>
   <h1>Bardo</h1>
   <div id="status" class="status"></div>
-  <div id="board" class="board">
-    <div id="cells" class="cells"></div>
-    <div id="tokens" class="tokens"></div>
+  <div class="layout">
+    <div class="play">
+      <div id="board" class="board">
+        <div id="cells" class="cells"></div>
+        <div id="tokens" class="tokens"></div>
+      </div>
+      <button id="end-turn" type="button">End turn</button>
+    </div>
+
+    <aside class="stats" aria-label="Unit stats">
+      <div class="tabs" role="tablist">
+        <button type="button" class="tab active" role="tab" data-team="1">Team 1</button>
+        <button type="button" class="tab" role="tab" data-team="2">Team 2</button>
+      </div>
+      <div id="stat-cards" class="stat-cards"></div>
+    </aside>
   </div>
-  <button id="end-turn" type="button">End turn</button>
 
   <script src="src/board.js"></script>
   <script src="src/game.js"></script>

@@ -225,6 +225,87 @@ button {
 }
 button:hover { background: #3a332b; }
 
+/* Layout: board and End Turn on the left, stat cards on the right. */
+.layout {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+}
+.play {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+.stats {
+  width: 340px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.tabs { display: flex; gap: 6px; }
+.tab { flex: 1; }
+.tab.active { background: #3a332b; border-color: var(--select); }
+.stat-cards { display: flex; flex-direction: column; gap: 10px; }
+
+/* Parchment stat card. The art is stretched to the card's aspect ratio. */
+.stat-card {
+  position: relative;
+  width: 340px;
+  aspect-ratio: 1016 / 625;
+  background: url('assets/stat_card.png') center / 100% 100% no-repeat;
+  color: #3a2a1a;
+}
+.stat-card.team-1 .card-name { color: #1f4f85; }
+.stat-card.team-2 .card-name { color: #8a2f22; }
+.stat-card .card-name {
+  position: absolute;
+  left: 12%;
+  top: 16%;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+.stat-card .hp-bar {
+  position: absolute;
+  left: 12%;
+  bottom: 18%;
+  width: 46%;
+  height: 22px;
+  background: #4a1510;
+  border: 2px solid #3a2a1a;
+  border-radius: 3px;
+  overflow: hidden;
+}
+.stat-card .hp-fill {
+  height: 100%;
+  background: #c0392b;
+  transition: width 300ms ease;
+}
+.stat-card .hp-text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+  text-shadow: 0 1px 1px #000;
+}
+.stat-card .portrait {
+  position: absolute;
+  right: 6%;
+  top: 10%;
+  height: 80%;
+  width: auto;
+}
+.stat-card.defeated { filter: grayscale(1); opacity: 0.55; }
+
+@media (max-width: 1000px) {
+  .layout { flex-direction: column; align-items: center; }
+}
+
 /* End Turn pulses like a ready unit when the active team has no moves left. */
 #end-turn.ready {
   --pulse: #ffffff;
