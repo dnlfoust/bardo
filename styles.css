@@ -81,6 +81,14 @@ h1 { margin: 0; letter-spacing: 0.1em; }
 .cell.base-2 { background: #7a3a30; }
 .cell.portal-A { background: #5b3f86; }
 .cell.portal-B { background: #2c6b6b; }
+/* Portal art fills the cell. Background is set from the border box so the 2px border does not shift it. */
+.cell.portal-A,
+.cell.portal-B {
+  background-repeat: no-repeat;
+  background-origin: border-box;
+  background-clip: border-box;
+  image-rendering: pixelated;
+}
 
 .cell.move { border-color: var(--move); }
 .cell.attack { border-color: var(--attack); }

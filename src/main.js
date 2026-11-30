@@ -26,6 +26,15 @@
     mage: { src: 'assets/orb_sheet.png', frame: 16, frames: 4, scale: 2, msPerTile: 200 },
   };
 
+  // Portal tiles animate through 8 frames of 32px, drawn at 2x to fill the 64px cell.
+  const PORTAL_SHEETS = {
+    A: 'assets/portal1_sheet.png',
+    B: 'assets/portal2_sheet.png',
+  };
+  const PORTAL = { frames: 8, frame: 32, scale: 2, msPerFrame: 120 };
+  let portalFrame = 0;   // frame currently shown on every portal tile
+  let portalCells = [];  // DOM cells of the portal tiles on the board
+
   // Sprite sheet layout. Rows: 0 idle, 1-4 walk, 5-8 cast (captain: attack).
   // Columns: 0 down, 1 up, 2 left, 3 right (the order in the generated sheets).
   const SHEET = { frame: 32, scale: 2 };
@@ -229,11 +238,25 @@
     render();
   }
 
+  function portalPosition() {
+    return `${-portalFrame * PORTAL.frame * PORTAL.scale}px 0`;
+  }
+
+  // Cycles every portal tile through its frames. Skipped when the user prefers reduced motion.
+  function startPortalAnimation() {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    setInterval(() => {
+      portalFrame = (portalFrame + 1) % PORTAL.frames;
+      for (const cell of portalCells) cell.style.backgroundPosition = portalPosition();
+    }, PORTAL.msPerFrame);
+  }
+
   function renderBoard() {
     const { rows, cols, tiles } = state.board;
     cellsEl.style.gridTemplateColumns = `repeat(${cols}, var(--cell))`;
     cellsEl.innerHTML = '';
     cellEls = [];
+    portalCells = [];
 
     for (let r = 0; r < rows; r++) {
       for (let c = 0; c < cols; c++) {
@@ -243,7 +266,11 @@
         if (tile.kind === 'base') cell.classList.add(`base-${tile.team}`);
         if (tile.kind === 'portal') {
           cell.classList.add(`portal-${tile.portal}`);
-          cell.textContent = `Portal ${tile.portal}`;
+          cell.title = `Portal ${tile.portal}`;
+          cell.style.backgroundImage = `url('${PORTAL_SHEETS[tile.portal]}')`;
+          cell.style.backgroundSize = `${PORTAL.frames * PORTAL.frame * PORTAL.scale}px ${PORTAL.frame * PORTAL.scale}px`;
+          cell.style.backgroundPosition = portalPosition();
+          portalCells.push(cell);
         }
         if (tile.kind === 'temple') {
           cell.classList.add(state.templeOpen[state.currentTeam] ? 'open' : 'locked');
@@ -365,5 +392,6 @@
     render();
   });
 
+  startPortalAnimation();
   render();
 })();
