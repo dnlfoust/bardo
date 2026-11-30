@@ -74,6 +74,15 @@ h1 { margin: 0; letter-spacing: 0.1em; }
 }
 
 .cell.tree { background: var(--tree); cursor: default; }
+/* Plain ground uses the 32px grass tile, drawn at 2x to match the 64px cell. */
+.cell.plain {
+  background-image: url('assets/grass.png');
+  background-size: 64px 64px;
+  background-repeat: repeat;
+  background-origin: border-box;
+  background-clip: border-box;
+  image-rendering: pixelated;
+}
 .cell.temple { background: #6e5a1f; }
 .cell.temple.locked { opacity: 0.6; }
 .cell.temple.open { box-shadow: inset 0 0 0 2px var(--temple); }
