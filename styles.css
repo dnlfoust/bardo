@@ -225,7 +225,14 @@ button {
 }
 button:hover { background: #3a332b; }
 
+/* End Turn pulses like a ready unit when the active team has no moves left. */
+#end-turn.ready {
+  --pulse: #ffffff;
+  animation: ready-pulse 1.2s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .token { transition: none; }
-  .unit.ready { animation: none; }
+  .unit.ready,
+  #end-turn.ready { animation: none; }
 }

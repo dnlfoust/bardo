@@ -396,10 +396,17 @@
     statusEl.textContent = parts.join(' ');
   }
 
+  // Highlights End Turn when no unit on the active team can act.
+  function updateEndTurnButton() {
+    const done = !state.winner && G.unitsReadyToAct(state, state.currentTeam).length === 0;
+    endTurnBtn.classList.toggle('ready', done);
+  }
+
   function render() {
     renderBoard();
     syncTokens();
     renderStatus();
+    updateEndTurnButton();
   }
 
   endTurnBtn.addEventListener('click', () => {
