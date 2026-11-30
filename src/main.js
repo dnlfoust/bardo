@@ -32,6 +32,7 @@
     B: 'assets/portal2_sheet.png',
   };
   const PORTAL = { frames: 8, frame: 32, scale: 2, msPerFrame: 120 };
+  const GRASS_SRC = 'assets/grass.png'; // drawn under the portal frames
   let portalFrame = 0;   // frame currently shown on every portal tile
   let portalCells = [];  // DOM cells of the portal tiles on the board
 
@@ -239,7 +240,7 @@
   }
 
   function portalPosition() {
-    return `${-portalFrame * PORTAL.frame * PORTAL.scale}px 0`;
+    return `${-portalFrame * PORTAL.frame * PORTAL.scale}px 0, 0 0`;
   }
 
   // Cycles every portal tile through its frames. Skipped when the user prefers reduced motion.
@@ -267,8 +268,8 @@
         if (tile.kind === 'portal') {
           cell.classList.add(`portal-${tile.portal}`);
           cell.title = `Portal ${tile.portal}`;
-          cell.style.backgroundImage = `url('${PORTAL_SHEETS[tile.portal]}')`;
-          cell.style.backgroundSize = `${PORTAL.frames * PORTAL.frame * PORTAL.scale}px ${PORTAL.frame * PORTAL.scale}px`;
+          cell.style.backgroundImage = `url('${PORTAL_SHEETS[tile.portal]}'), url('${GRASS_SRC}')`;
+          cell.style.backgroundSize = `${PORTAL.frames * PORTAL.frame * PORTAL.scale}px ${PORTAL.frame * PORTAL.scale}px, ${PORTAL.frame * PORTAL.scale}px ${PORTAL.frame * PORTAL.scale}px`;
           cell.style.backgroundPosition = portalPosition();
           portalCells.push(cell);
         }

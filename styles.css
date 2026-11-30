@@ -93,7 +93,7 @@ h1 { margin: 0; letter-spacing: 0.1em; }
 /* Portal art fills the cell. Background is set from the border box so the 2px border does not shift it. */
 .cell.portal-A,
 .cell.portal-B {
-  background-repeat: no-repeat;
+  background-repeat: no-repeat, repeat; /* portal frames over the grass tile */
   background-origin: border-box;
   background-clip: border-box;
   image-rendering: pixelated;
