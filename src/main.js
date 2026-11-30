@@ -355,7 +355,8 @@
       const flags = [
         isReady ? 'ready' : '',
         unit.pendingExitStep ? 'must-step' : '',
-        G.isSpent(unit) ? 'spent' : '',
+        // Only the active team's finished units are dimmed; the other team shows in full color.
+        unit.team === state.currentTeam && G.isSpent(unit) ? 'spent' : '',
       ].filter(Boolean);
       const hpText = `${unit.hp}/${unit.maxHp}`;
 
