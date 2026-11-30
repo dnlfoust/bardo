@@ -73,7 +73,14 @@ h1 { margin: 0; letter-spacing: 0.1em; }
   border: 2px solid transparent;
 }
 
-.cell.tree { background: var(--tree); cursor: default; }
+.cell.tree {
+  background: var(--tree);
+  cursor: default;
+  background-repeat: no-repeat, repeat; /* tree art over the grass tile */
+  background-origin: border-box;
+  background-clip: border-box;
+  image-rendering: pixelated;
+}
 /* Plain ground uses the 32px grass tile, drawn at 2x to match the 64px cell. */
 .cell.plain {
   background-image: url('assets/grass.png');

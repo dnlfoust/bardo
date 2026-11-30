@@ -32,7 +32,9 @@
     B: 'assets/portal2_sheet.png',
   };
   const PORTAL = { frames: 8, frame: 32, scale: 2, msPerFrame: 120 };
-  const GRASS_SRC = 'assets/grass.png'; // drawn under the portal frames
+  const GRASS_SRC = 'assets/grass.png'; // drawn under the portal frames and trees
+  // Tree tiles alternate between these two art pieces in a checkerboard pattern.
+  const TREE_IMAGES = ['assets/tree1.png', 'assets/tree2.png'];
   let portalFrame = 0;   // frame currently shown on every portal tile
   let portalCells = [];  // DOM cells of the portal tiles on the board
 
@@ -278,6 +280,12 @@
           cell.textContent = 'Temple';
         }
         if (tile.kind === 'base') cell.textContent = `Base ${tile.team}`;
+        if (tile.kind === 'tree') {
+          const art = TREE_IMAGES[(r + c) % TREE_IMAGES.length];
+          const size = `${SHEET.frame * SHEET.scale}px ${SHEET.frame * SHEET.scale}px`;
+          cell.style.backgroundImage = `url('${art}'), url('${GRASS_SRC}')`;
+          cell.style.backgroundSize = `${size}, ${size}`;
+        }
 
         if (selected && selected.row === r && selected.col === c) cell.classList.add('selected');
         if (validMoves.some((m) => m.row === r && m.col === c)) cell.classList.add('move');
