@@ -32,7 +32,20 @@
     B: 'assets/portal2_sheet.png',
   };
   const PORTAL = { frames: 8, frame: 32, scale: 2, msPerFrame: 120 };
-  const GRASS_SRC = 'assets/grass.png'; // drawn under the portal frames and trees
+  // Grass variants. Each tile picks one at random; the picks are fixed for the page's life.
+  const GRASS_TILES = [
+    'assets/grass.png',
+    'assets/grass1.png',
+    'assets/grass2.png',
+    'assets/grass3.png',
+  ];
+  const GRASS_SEED = Math.floor(Math.random() * 2 ** 31);
+  function grassFor(row, col) {
+    let h = (row * 73856093) ^ (col * 19349663) ^ GRASS_SEED;
+    h = Math.imul(h ^ (h >>> 13), 0x5bd1e995);
+    h ^= h >>> 15;
+    return GRASS_TILES[(h >>> 0) % GRASS_TILES.length];
+  }
   // Tree tiles alternate between these two art pieces in a checkerboard pattern.
   const TREE_IMAGES = ['assets/tree1.png', 'assets/tree2.png'];
   let portalFrame = 0;   // frame currently shown on every portal tile
@@ -270,7 +283,7 @@
         if (tile.kind === 'portal') {
           cell.classList.add(`portal-${tile.portal}`);
           cell.title = `Portal ${tile.portal}`;
-          cell.style.backgroundImage = `url('${PORTAL_SHEETS[tile.portal]}'), url('${GRASS_SRC}')`;
+          cell.style.backgroundImage = `url('${PORTAL_SHEETS[tile.portal]}'), url('${grassFor(r, c)}')`;
           cell.style.backgroundSize = `${PORTAL.frames * PORTAL.frame * PORTAL.scale}px ${PORTAL.frame * PORTAL.scale}px, ${PORTAL.frame * PORTAL.scale}px ${PORTAL.frame * PORTAL.scale}px`;
           cell.style.backgroundPosition = portalPosition();
           portalCells.push(cell);
@@ -280,10 +293,11 @@
           cell.textContent = 'Temple';
         }
         if (tile.kind === 'base') cell.textContent = `Base ${tile.team}`;
+        if (tile.kind === 'plain') cell.style.backgroundImage = `url('${grassFor(r, c)}')`;
         if (tile.kind === 'tree') {
           const art = TREE_IMAGES[(r + c) % TREE_IMAGES.length];
           const size = `${SHEET.frame * SHEET.scale}px ${SHEET.frame * SHEET.scale}px`;
-          cell.style.backgroundImage = `url('${art}'), url('${GRASS_SRC}')`;
+          cell.style.backgroundImage = `url('${art}'), url('${grassFor(r, c)}')`;
           cell.style.backgroundSize = `${size}, ${size}`;
         }
 
