@@ -16,6 +16,7 @@
   const SHEETS = {
     mage: 'assets/mage_sheet.png',
     captain: 'assets/captain_sheet.png',
+    ranger: 'assets/ranger_sheet.png',
   };
   const SPRITE_TYPES = new Set(Object.keys(SHEETS));
 
