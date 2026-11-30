@@ -23,7 +23,7 @@
   // Projectiles fired by ranged units. The orb sheet is a single row of frames.
   // Until the file exists, the projectile is skipped.
   const PROJECTILES = {
-    mage: { src: 'assets/orb_sheet.png', frame: 16, frames: 4, scale: 2, msPerTile: 90 },
+    mage: { src: 'assets/orb_sheet.png', frame: 16, frames: 4, scale: 2, msPerTile: 200 },
   };
 
   // Sprite sheet layout. Rows: 0 idle, 1-4 walk, 5-8 cast (captain: attack).
@@ -156,7 +156,7 @@
     const from = cellEls[attacker.row * state.board.cols + attacker.col];
     const to = cellEls[target.row * state.board.cols + target.col];
     const tiles = Math.hypot(target.row - attacker.row, target.col - attacker.col);
-    const ms = Math.max(250, Math.round(tiles * p.msPerTile));
+    const ms = Math.max(500, Math.round(tiles * p.msPerTile));
 
     const orb = document.createElement('div');
     orb.className = 'projectile';
