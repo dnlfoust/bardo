@@ -42,24 +42,34 @@ body {
   width: 36%;
   height: auto;
   pointer-events: none;
-  filter: drop-shadow(0 4px 0 rgba(0, 0, 0, 0.25));
-  animation: logo-in 1.8s ease-out both;
 }
 
-/* The logo fades in as a white silhouette, then turns into its gold colors. */
-@keyframes logo-in {
-  0% {
-    opacity: 0;
-    filter: brightness(0) invert(1);
-  }
-  100% {
-    opacity: 1;
-    filter: drop-shadow(0 4px 0 rgba(0, 0, 0, 0.25));
-  }
+/* Gold logo fades in underneath a white silhouette, which fades away on top,
+   so the logo appears white first and then turns into its gold colors.
+   Only opacity is animated, which every browser handles reliably. */
+.logo-gold {
+  filter: drop-shadow(0 4px 0 rgba(0, 0, 0, 0.25));
+  animation: logo-gold-in 1.8s ease-out both;
+}
+
+.logo-white {
+  filter: brightness(0) invert(1);
+  animation: logo-white-out 1.8s ease-out both;
+}
+
+@keyframes logo-gold-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes logo-white-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .logo { animation: none; }
+  .logo-gold { animation: none; }
+  .logo-white { display: none; }
 }
 
 .play {
