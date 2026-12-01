@@ -44,27 +44,30 @@ body {
   pointer-events: none;
 }
 
-/* Gold logo fades in underneath a white silhouette, which fades away on top,
-   so the logo appears white first and then turns into its gold colors.
-   Only opacity is animated, which every browser handles reliably. */
-.logo-gold {
-  filter: drop-shadow(0 4px 0 rgba(0, 0, 0, 0.25));
-  animation: logo-gold-in 1.8s ease-out both;
-}
-
+/* The logo goes from nothing to a white silhouette, then crossfades into its
+   gold colors. The white layer sits underneath the gold one. Only opacity is
+   animated, which every browser handles reliably. */
 .logo-white {
   filter: brightness(0) invert(1);
-  animation: logo-white-out 1.8s ease-out both;
+  animation: logo-white-in 2.4s ease-in-out both;
 }
 
+.logo-gold {
+  filter: drop-shadow(0 4px 0 rgba(0, 0, 0, 0.25));
+  animation: logo-gold-in 2.4s ease-in-out both;
+}
+
+/* White appears over the first third of the sequence... */
+@keyframes logo-white-in {
+  0%   { opacity: 0; }
+  33%  { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* ...then the gold logo takes over during the rest of it. */
 @keyframes logo-gold-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-@keyframes logo-white-out {
-  from { opacity: 1; }
-  to { opacity: 0; }
+  0%, 33% { opacity: 0; }
+  100%    { opacity: 1; }
 }
 
 @media (prefers-reduced-motion: reduce) {
