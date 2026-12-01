@@ -15,37 +15,34 @@
     soundBtn.setAttribute('aria-pressed', String(music.muted));
   };
 
-  const playMusic = () => {
-    if (music.muted) return;
+  // Starts the song if it is not already playing and the visitor has not muted it.
+  // Phones pause audio when the screen locks or the tab is hidden, and only allow
+  // sound after a tap, so this runs on the first attempt and again on later taps,
+  // key presses and returns to the page. It does nothing while the song is playing.
+  const ensurePlaying = () => {
+    if (music.muted || !music.paused) return;
     music.play().then(() => {
       blocked = false;
       updateButton();
-    }).catch(() => {});
+    }).catch(() => {
+      blocked = true;
+      updateButton();
+    });
   };
 
-  // Browsers only allow sound after the visitor interacts with the page.
-  // If autoplay is blocked, start the song on the first click, tap or key press.
-  const waitForGesture = () => {
-    blocked = true;
-    updateButton();
-    const go = () => {
-      window.removeEventListener('pointerdown', go);
-      window.removeEventListener('keydown', go);
-      playMusic();
-    };
-    window.addEventListener('pointerdown', go);
-    window.addEventListener('keydown', go);
-  };
-
-  music.play().then(() => {
-    updateButton();
-  }).catch(waitForGesture);
+  ['pointerdown', 'touchend', 'keydown'].forEach((type) => {
+    window.addEventListener(type, ensurePlaying);
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) ensurePlaying();
+  });
 
   soundBtn.addEventListener('click', () => {
     music.muted = !music.muted;
-    playMusic();
+    ensurePlaying();
     updateButton();
   });
 
+  ensurePlaying();
   updateButton();
 })();

@@ -49,12 +49,12 @@ body {
    animated, which every browser handles reliably. */
 .logo-white {
   filter: brightness(0) invert(1);
-  animation: logo-white-in 2.4s ease-in-out both;
+  animation: logo-white-in 4.5s ease-in-out both;
 }
 
 .logo-gold {
   filter: drop-shadow(0 4px 0 rgba(0, 0, 0, 0.25));
-  animation: logo-gold-in 2.4s ease-in-out both;
+  animation: logo-gold-in 4.5s ease-in-out both;
 }
 
 /* White appears over the first third of the sequence... */
