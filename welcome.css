@@ -110,3 +110,104 @@ body {
   outline: 3px solid #fff;
   outline-offset: 3px;
 }
+
+/* Ambient motion layered over the scene. Positions are percentages of the
+   scene, measured from the artwork (sun centre and chimney top). */
+.fx {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* Slowly turning light rays behind the sun. */
+.sun-rays {
+  position: absolute;
+  left: 27.9%;
+  top: 13.5%;
+  width: 34%;
+  height: 42.5%;
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    from 0deg at 50% 50%,
+    rgba(255, 236, 150, 0.22) 0deg 5deg,
+    rgba(255, 236, 150, 0) 5deg 22deg
+  );
+  -webkit-mask-image: radial-gradient(circle, #000 15%, transparent 70%);
+  mask-image: radial-gradient(circle, #000 15%, transparent 70%);
+  mix-blend-mode: screen;
+  animation: rays-spin 80s linear infinite;
+}
+
+/* Warm glow that breathes in and out around the sun. */
+.sun-glow {
+  position: absolute;
+  left: 29.9%;
+  top: 16%;
+  width: 30%;
+  height: 37.5%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 244, 180, 0.7) 0%,
+    rgba(255, 214, 96, 0.3) 38%,
+    rgba(255, 214, 96, 0) 70%
+  );
+  mix-blend-mode: screen;
+  animation: sun-pulse 4.5s ease-in-out infinite;
+}
+
+/* Smoke puffs that rise from the chimney, drift and fade. */
+.puff {
+  position: absolute;
+  left: 83.9%;
+  top: 52%;
+  width: 3.4%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(250, 250, 252, 0.9) 0%,
+    rgba(232, 234, 240, 0.55) 55%,
+    rgba(232, 234, 240, 0) 72%
+  );
+  filter: blur(1px);
+  opacity: 0;
+  animation: smoke-rise 5s ease-out infinite;
+}
+
+@keyframes smoke-rise {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.6);
+  }
+  15% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), -260%) scale(2.4);
+  }
+}
+
+@keyframes sun-pulse {
+  0%, 100% {
+    opacity: 0.55;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+}
+
+@keyframes rays-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sun-rays,
+  .sun-glow,
+  .puff { animation: none; }
+  .puff { opacity: 0; }
+}
