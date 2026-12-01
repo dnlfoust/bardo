@@ -4,19 +4,19 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Bardo</title>
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="welcome.css">
 </head>
 <body>
-  <h1>Bardo</h1>
-  <div id="status" class="status"></div>
-  <div id="board" class="board">
-    <div id="cells" class="cells"></div>
-    <div id="tokens" class="tokens"></div>
-  </div>
-  <button id="end-turn" type="button">End turn</button>
+  <main class="hero">
+    <img class="scene" src="assets/welcome_scene.png" alt="A green valley at sunrise with a cabin by a river">
+    <img class="logo" src="assets/logo.png" alt="Bardo">
 
-  <script src="src/board.js"></script>
-  <script src="src/game.js"></script>
-  <script src="src/main.js"></script>
+    <button id="sound" class="sound" type="button">Sound on</button>
+
+    <a class="play" href="game.html">Play Now</a>
+  </main>
+
+  <audio id="music" src="assets/bardo_theme.mp3" loop preload="auto"></audio>
+  <script src="src/welcome.js"></script>
 </body>
 </html>
