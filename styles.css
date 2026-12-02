@@ -238,7 +238,7 @@ button:hover { background: #3a332b; }
   gap: 12px;
 }
 .stats {
-  width: 340px;
+  width: 290px;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -251,7 +251,7 @@ button:hover { background: #3a332b; }
 /* Parchment stat card. The art is stretched to the card's aspect ratio. */
 .stat-card {
   position: relative;
-  width: 340px;
+  width: 290px;
   aspect-ratio: 1016 / 625;
   background: url('assets/stat_card.png') center / 100% 100% no-repeat;
   color: #3a2a1a;
@@ -262,7 +262,7 @@ button:hover { background: #3a332b; }
   position: absolute;
   left: 12%;
   top: 16%;
-  font-size: 20px;
+  font-size: 17px;
   font-weight: 700;
   letter-spacing: 0.05em;
 }
